@@ -1,0 +1,17 @@
+.git
+.github
+.gitignore
+.dockerignore
+.env
+.env.*
+.venv
+venv
+__pycache__
+*.pyc
+.idea
+.vscode
+terraform
+tests
+compose.yaml
+Dockerfile
+*.md
