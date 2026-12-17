@@ -13,6 +13,7 @@ __pycache__
 terraform
 tests
 loadtest
+lab3
 docs
 compose.yaml
 Dockerfile

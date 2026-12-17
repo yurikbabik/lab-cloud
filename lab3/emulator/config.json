@@ -1,0 +1,24 @@
+{
+  "ingest_url": "http://localhost:8000/measurements",
+  "duration_seconds": 300,
+  "sensors": [
+    {
+      "sensor_id": "temp-1",
+      "sensor_type": "temperature",
+      "interval_ms": 50,
+      "location": { "lat": 48.9226, "lon": 24.7111 }
+    },
+    {
+      "sensor_id": "hum-1",
+      "sensor_type": "humidity",
+      "interval_ms": 70,
+      "location": { "lat": 48.9171, "lon": 24.7087 }
+    },
+    {
+      "sensor_id": "light-1",
+      "sensor_type": "illuminance",
+      "interval_ms": 100,
+      "location": { "lat": 48.9284, "lon": 24.7163 }
+    }
+  ]
+}

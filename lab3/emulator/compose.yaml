@@ -1,0 +1,21 @@
+# Перевірка без хмари: емулятор надсилає дані локальному приймачу
+services:
+  receiver:
+    build: .
+    command: ["python", "local_receiver.py"]
+    environment:
+      API_KEY: local-key
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 8000))"]
+      interval: 2s
+      retries: 10
+
+  emulator:
+    build: .
+    environment:
+      INGEST_URL: http://receiver:8000/measurements
+      API_KEY: local-key
+      DURATION_SECONDS: ${DURATION_SECONDS:-30}
+    depends_on:
+      receiver:
+        condition: service_healthy

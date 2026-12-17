@@ -1,0 +1,2 @@
+# Бібліотека лежить поруч у functions/pymysql, тому terraform apply не потребує pip
+pymysql==1.2.4
