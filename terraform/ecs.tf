@@ -92,17 +92,33 @@ resource "aws_ecs_service" "app" {
   name            = var.project
   cluster         = aws_ecs_cluster.main.id
   task_definition = aws_ecs_task_definition.app.arn
-  desired_count   = 1
+  desired_count   = var.min_tasks
   launch_type     = "FARGATE"
 
   network_configuration {
     subnets          = aws_subnet.public[*].id
     security_groups  = [aws_security_group.app.id]
-    assign_public_ip = true
+    assign_public_ip = true # щоб завантажити образ з ECR без платного NAT; вхід закриває security group
+  }
+
+  # Кожен новий контейнер ECS сам реєструє у балансувальнику
+  load_balancer {
+    target_group_arn = aws_lb_target_group.app.arn
+    container_name   = "app"
+    container_port   = var.app_port
+  }
+
+  # Час на старт, протягом якого невдалий health check не вбиває контейнер
+  health_check_grace_period_seconds = 60
+
+  # Кількістю контейнерів керує Auto Scaling; без цього terraform apply скидав би її
+  lifecycle {
+    ignore_changes = [desired_count]
   }
 
   # Без цих залежностей контейнер міг би стартувати раніше, ніж з'являться права і маршрут
   depends_on = [
+    aws_lb_listener.http,
     aws_iam_role_policy_attachment.execution,
     aws_iam_role_policy.read_db_password,
     aws_route_table_association.public,

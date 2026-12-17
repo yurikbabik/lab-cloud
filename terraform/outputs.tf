@@ -12,9 +12,9 @@ output "ecs_name" {
   value       = aws_ecs_cluster.main.name
 }
 
-output "app_security_group_id" {
-  description = "За нею знаходимо публічну IP-адресу контейнера"
-  value       = aws_security_group.app.id
+output "app_url" {
+  description = "Постійна публічна адреса застосунку"
+  value       = "http://${aws_lb.main.dns_name}"
 }
 
 output "db_endpoint" {

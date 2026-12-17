@@ -10,7 +10,7 @@ service = ReviewService()
 @review_bp.route("/", methods=["GET"])
 def get_reviews():
     try:
-        reviews = service.get_reviews()
+        reviews = service.get_reviews(request.args.get("limit", 50, type=int))
         return jsonify(reviews), 200
     except Exception as e:
         return error_response(e)

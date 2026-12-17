@@ -12,6 +12,8 @@ __pycache__
 .vscode
 terraform
 tests
+loadtest
+docs
 compose.yaml
 Dockerfile
 *.md

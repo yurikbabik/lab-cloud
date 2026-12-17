@@ -5,8 +5,8 @@ class ReviewService:
     def __init__(self):
         self.dao = ReviewDAO()
 
-    def get_reviews(self):
-        return self.dao.get_all()
+    def get_reviews(self, limit=50):
+        return self.dao.get_all(max(1, min(limit, 100)))
 
     def get_review_by_id(self, review_id):
         return self.dao.get_by_id(review_id)

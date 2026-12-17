@@ -1,15 +1,16 @@
 # Netflix REST API в AWS
 
 REST API на Flask для бази фільмів: фільми, режисери, актори, жанри, користувачі, рейтинги, відгуки.
-Запакований у Docker, розгортається в AWS через Terraform.
+Запакований у Docker, розгортається в AWS через Terraform, автоматично масштабується від 1 до 4 контейнерів.
 
-**Публічна адреса:** `http://13.60.95.6:8080` 
+**Публічна адреса:** `http://netflix-api-1792690363.eu-north-1.elb.amazonaws.com`
 
 ## Схема
 
 ```
-Інтернет ──8080──> ECS Fargate (публічна підмережа) ──3306──> RDS MySQL 8.4 (приватна підмережа)
-                        │
+Інтернет ──80──> Балансувальник (ALB) ──8080──> ECS Fargate, 1-4 контейнери ──3306──> RDS MySQL 8.4
+                                                (публічна підмережа)              (приватна підмережа)
+                        ECS Fargate:
                         ├── образ із ECR
                         ├── пароль бази із SSM Parameter Store
                         └── логи у CloudWatch
@@ -26,6 +27,8 @@ REST API на Flask для бази фільмів: фільми, режисер
 | `tests/` | Тести, база для них не потрібна |
 | `Dockerfile`, `compose.yaml` | Образ і локальний запуск разом із MySQL |
 | `terraform/` | Уся інфраструктура AWS |
+| `loadtest/` | Сценарій навантажувального тесту для k6 |
+| `docs/` | [Масштабування](docs/AUTOSCALING.md), [навантажувальний тест](docs/LOADTEST.md) |
 
 ## Локальний запуск
 
@@ -55,6 +58,8 @@ docker build --platform linux/amd64 -t $ECR:v1 .
 docker push $ECR:v1
 ```
 
+Сервіс запустить образ сам за кілька хвилин. Адреса: `terraform -chdir=terraform output -raw app_url`.
+
 Видалити все: `terraform destroy`.
 
 ## Ендпоінти
@@ -65,6 +70,7 @@ docker push $ECR:v1
 | Запит | Що повертає |
 |---|---|
 | `GET /movies/?year=2023`, `GET /movies/?title=Inception` | Пошук фільмів |
+| `GET /reviews/?limit=20` | Останні відгуки, не більше 100 |
 | `GET /directors/?country=USA` | Режисери за країною |
 | `GET /movies/<id>/actors`, `/genres`, `/ratings`, `/reviews` | Фільм із вкладеним списком |
 | `GET /directors/<id>/movies`, `/actors/<id>/movies`, `/genres/<id>/movies` | Фільми режисера, актора, жанру |

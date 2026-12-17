@@ -2,14 +2,17 @@ from config.db_config import db_cursor
 
 
 class ReviewDAO:
-    def get_all(self):
+    def get_all(self, limit):
+        """Останні відгуки, найновіші перші. Без LIMIT відповідь росла б разом із таблицею"""
         with db_cursor(dictionary=True) as cursor:
             cursor.execute("""
                 SELECT r.*, m.title, u.username 
                 FROM Reviews r
                 LEFT JOIN Movies m ON r.movie_id = m.movie_id
                 LEFT JOIN Users u ON r.user_id = u.user_id
-            """)
+                ORDER BY r.review_id DESC
+                LIMIT %s
+            """, (limit,))
             data = cursor.fetchall()
         return data
 

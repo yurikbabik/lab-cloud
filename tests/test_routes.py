@@ -33,6 +33,12 @@ class TestRoutes(unittest.TestCase):
             self.client.get("/movies/?title=Test")
         search.assert_called_once_with("Test")
 
+    def test_reviews_limit_is_bounded(self):
+        with patch("dao.review_dao.ReviewDAO.get_all", return_value=[]) as get_all:
+            for query in ("", "?limit=20", "?limit=100000", "?limit=-5", "?limit=abc"):
+                self.client.get(f"/reviews/{query}")
+        self.assertEqual([call.args[0] for call in get_all.call_args_list], [50, 20, 100, 1, 50])
+
     def test_dates_are_iso(self):
         with patch("dao.actor_dao.ActorDAO.get_by_id", return_value={"birth_date": date(1974, 11, 11)}):
             self.assertEqual(self.client.get("/actors/1").json["birth_date"], "1974-11-11")

@@ -59,19 +59,45 @@ resource "aws_route_table_association" "public" {
 
 # --- Security groups ---
 
+# Балансувальник - єдине, що видно з інтернету
+resource "aws_security_group" "alb" {
+  name        = "${var.project}-alb"
+  description = "Load balancer"
+  vpc_id      = aws_vpc.main.id
+}
+
+resource "aws_vpc_security_group_ingress_rule" "alb_http" {
+  security_group_id = aws_security_group.alb.id
+  description       = "HTTP from the internet"
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "tcp"
+  from_port         = 80
+  to_port           = 80
+}
+
+resource "aws_vpc_security_group_egress_rule" "alb_to_app" {
+  security_group_id            = aws_security_group.alb.id
+  description                  = "To the app only"
+  referenced_security_group_id = aws_security_group.app.id
+  ip_protocol                  = "tcp"
+  from_port                    = var.app_port
+  to_port                      = var.app_port
+}
+
 resource "aws_security_group" "app" {
   name        = "${var.project}-app"
   description = "API container"
   vpc_id      = aws_vpc.main.id
 }
 
-resource "aws_vpc_security_group_ingress_rule" "app_http" {
-  security_group_id = aws_security_group.app.id
-  description       = "API from the internet"
-  cidr_ipv4         = "0.0.0.0/0"
-  ip_protocol       = "tcp"
-  from_port         = var.app_port
-  to_port           = var.app_port
+# Контейнери приймають запити лише від балансувальника, не напряму з інтернету
+resource "aws_vpc_security_group_ingress_rule" "app_from_alb" {
+  security_group_id            = aws_security_group.app.id
+  description                  = "API from the load balancer only"
+  referenced_security_group_id = aws_security_group.alb.id
+  ip_protocol                  = "tcp"
+  from_port                    = var.app_port
+  to_port                      = var.app_port
 }
 
 # Вихід потрібен, щоб завантажити образ з ECR, писати логи і ходити в базу

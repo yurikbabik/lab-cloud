@@ -22,6 +22,29 @@ variable "app_port" {
   default     = 8080
 }
 
+variable "min_tasks" {
+  description = "Мінімальна кількість контейнерів"
+  type        = number
+  default     = 1
+}
+
+variable "max_tasks" {
+  description = "Максимальна кількість контейнерів"
+  type        = number
+  default     = 4
+
+  validation {
+    condition     = var.max_tasks <= 4
+    error_message = "За умовою лабораторної не більше 4."
+  }
+}
+
+variable "cpu_target" {
+  description = "Цільове середнє завантаження процесора, %"
+  type        = number
+  default     = 60
+}
+
 variable "db_name" {
   type    = string
   default = "netflix"
